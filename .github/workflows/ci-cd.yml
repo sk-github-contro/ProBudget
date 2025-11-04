@@ -1,0 +1,45 @@
+# GitHub Actions CI/CD for Fitness and Wellness Tracking App
+# This workflow runs lint, test, build, and release steps for a React Native project
+
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+
+      - name: Install dependencies
+        run: npm install --legacy-peer-deps
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Run tests
+        run: npm test
+
+      - name: Build Android
+        run: |
+          cd android
+          ./gradlew assembleRelease
+
+      - name: Build iOS
+        run: |
+          cd ios
+          xcodebuild -workspace FitnessAndWellnessTracking.xcworkspace -scheme FitnessAndWellnessTracking -configuration Release
+        continue-on-error: true
+
+      # Add release/deploy steps here as needed
+      # For example, upload artifacts or deploy to app stores
